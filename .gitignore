@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local virtual environments (forbidden inside ИЗ/, ignored as safeguard)
+venv/
+.venv/
+
+# OS & Editor & Office temp files
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*.docx
+~$*.xlsx
+~$*.pptx
+*.tmp
+*.log
+
+# Large downloadable weights / raw dataset archives (keep configs & scripts tracked)
+models/*.onnx
+data/benchmark/
+data/raw/
+*.zip
+*.tar.gz
