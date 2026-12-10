@@ -53,7 +53,7 @@ def _fit_pil_image(pil_img: Image.Image, max_w: int, max_h: int) -> Image.Image:
 class QueryPanel(ttk.Frame):
     """Панель эталонного изображения (Query) в верхней части левой колонки."""
 
-    PREVIEW_HEIGHT = 212
+    PREVIEW_HEIGHT = 260
 
     def __init__(
         self,
@@ -101,24 +101,10 @@ class QueryPanel(ttk.Frame):
         )
         self.roi_mode_badge.pack(side=tk.RIGHT)
 
-        # Крупное превью эталона (~210 px высотой)
-        preview_wrap = tk.Frame(self, bg="#0F172A", padx=1, pady=1)
-        preview_wrap.pack(side=tk.TOP, fill=tk.X, padx=10, pady=(0, 6))
-
-        self.preview_canvas = tk.Canvas(
-            preview_wrap,
-            height=self.PREVIEW_HEIGHT,
-            bg="#1E293B",
-            highlightthickness=0,
-            cursor="arrow",
-        )
-        self.preview_canvas.pack(fill=tk.X, expand=True)
-        self.preview_canvas.bind("<Configure>", lambda _e: self._redraw_preview())
-        self.preview_canvas.bind("<Button-1>", self._handle_preview_click)
-
         # Нижняя панель переключателя «Оригинал / Маска объекта» и кнопок загрузки/сброса ROI
+        # Пакуем до холста, чтобы кнопки не обрезались при изменении размера панели перетягиванием
         controls = tk.Frame(self, bg="#FFFFFF", padx=10, pady=4)
-        controls.pack(side=tk.TOP, fill=tk.X, pady=(0, 4))
+        controls.pack(side=tk.BOTTOM, fill=tk.X, pady=(0, 4))
 
         toggle_box = tk.Frame(controls, bg="#F1F5F9", padx=2, pady=2)
         toggle_box.pack(side=tk.LEFT)
@@ -163,6 +149,21 @@ class QueryPanel(ttk.Frame):
         )
         # По спецификации кнопка «Сбросить ROI» отображается только при ручном ROI
         self._reset_roi_visible: bool = False
+
+        # Крупное растягиваемое превью эталона (меняется при перетягивании разделителя)
+        preview_wrap = tk.Frame(self, bg="#0F172A", padx=1, pady=1)
+        preview_wrap.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=(0, 6))
+
+        self.preview_canvas = tk.Canvas(
+            preview_wrap,
+            height=self.PREVIEW_HEIGHT,
+            bg="#1E293B",
+            highlightthickness=0,
+            cursor="arrow",
+        )
+        self.preview_canvas.pack(fill=tk.BOTH, expand=True)
+        self.preview_canvas.bind("<Configure>", lambda _e: self._redraw_preview())
+        self.preview_canvas.bind("<Button-1>", self._handle_preview_click)
 
         self._sync_view_buttons()
         self._redraw_preview()

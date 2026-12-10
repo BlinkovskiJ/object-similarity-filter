@@ -72,7 +72,7 @@ def configure_ttk_styles(root: tk.Misc) -> ttk.Style:
     style.configure("Card.TFrame", background="#FFFFFF", relief="solid", borderwidth=1)
     style.configure("Toolbar.TFrame", background="#FFFFFF")
     style.configure("TLabel", background="#F4F6F9", foreground="#0F172A", font=("Segoe UI", 9))
-    style.configure("Toolbar.TLabel", background="#FFFFFF", foreground="#1E293B", font=("Segoe UI", 9))
+    style.configure("Toolbar.TLabel", background="#FFFFFF", foreground="#1E293B", font=("Segoe UI", 11, "bold"))
 
     style.configure(
         "TButton",
@@ -125,6 +125,11 @@ def configure_ttk_styles(root: tk.Misc) -> ttk.Style:
     style.map("TCombobox", fieldbackground=[("readonly", "#FFFFFF")])
 
     style.configure("Horizontal.TScale", background="#FFFFFF")
+    style.configure(
+        "Toolbar.Horizontal.TScale",
+        background="#FFFFFF",
+        sliderlength=26,
+    )
     style.configure(
         "Horizontal.TProgressbar",
         troughcolor="#E2E8F0",
@@ -299,9 +304,10 @@ class SimilarityApp:
             textvariable=self.descriptor_var,
             values=list(DESCRIPTOR_UI_TO_CODE.keys()),
             state="readonly",
-            width=14,
+            font=("Segoe UI", 10),
+            width=15,
         )
-        self.descriptor_combo.pack(side=tk.LEFT, padx=(0, 6))
+        self.descriptor_combo.pack(side=tk.LEFT, padx=(0, 8))
         self.descriptor_combo.bind("<<ComboboxSelected>>", self._on_descriptor_changed)
 
         # 3. Режим критерия
@@ -311,22 +317,24 @@ class SimilarityApp:
             textvariable=self.criterion_var,
             values=list(CRITERION_UI_TO_CODE.keys()),
             state="readonly",
-            width=19,
+            font=("Segoe UI", 10),
+            width=23,
         )
-        self.criterion_combo.pack(side=tk.LEFT, padx=(0, 6))
+        self.criterion_combo.pack(side=tk.LEFT, padx=(0, 10))
         self.criterion_combo.bind("<<ComboboxSelected>>", self._on_criterion_changed)
 
-        # 4. Ползунок веса локальной ветви alpha in [0.1; 0.9]
+        # 4. Ползунок веса локальной ветви alpha in [0.1; 0.9] + ввод по клику на значение
         self.alpha_box = tk.Frame(bar, bg="#FFFFFF")
-        self.alpha_box.pack(side=tk.LEFT, padx=(0, 8))
+        self.alpha_box.pack(side=tk.LEFT, padx=(0, 10))
 
-        tk.Label(
+        self.alpha_title_label = tk.Label(
             self.alpha_box,
             text="α:",
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#FFFFFF",
             fg="#1E293B",
-        ).pack(side=tk.LEFT, padx=(0, 2))
+        )
+        self.alpha_title_label.pack(side=tk.LEFT, padx=(0, 5))
 
         self.alpha_var = tk.DoubleVar(value=0.50)
         self.alpha_scale = ttk.Scale(
@@ -334,7 +342,8 @@ class SimilarityApp:
             from_=0.1,
             to=0.9,
             orient=tk.HORIZONTAL,
-            length=72,
+            length=140,
+            style="Toolbar.Horizontal.TScale",
             variable=self.alpha_var,
             command=self._on_alpha_slider_moved,
         )
@@ -342,38 +351,64 @@ class SimilarityApp:
         self.alpha_scale.bind("<ButtonRelease-1>", lambda _e: self._flush_instant_recompute())
 
         self.alpha_val_var = tk.StringVar(value="0.50")
-        tk.Label(
+        self.alpha_val_label = tk.Label(
             self.alpha_box,
             textvariable=self.alpha_val_var,
-            font=("Segoe UI", 8, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#F1F5F9",
             fg="#0F172A",
-            width=4,
-            padx=2,
-            pady=1,
-        ).pack(side=tk.LEFT, padx=(3, 0))
+            width=5,
+            padx=5,
+            pady=2,
+            cursor="hand2",
+            highlightthickness=1,
+            highlightbackground="#CBD5E1",
+        )
+        self.alpha_val_label.pack(side=tk.LEFT, padx=(6, 0))
+        self.alpha_val_label.bind("<Button-1>", self.begin_alpha_edit)
+
+        self.alpha_edit_var = tk.StringVar(value="0.50")
+        self.alpha_entry = tk.Entry(
+            self.alpha_box,
+            textvariable=self.alpha_edit_var,
+            font=("Segoe UI", 11, "bold"),
+            width=5,
+            justify=tk.CENTER,
+            bg="#FFFFFF",
+            fg="#0F172A",
+            relief=tk.SOLID,
+            bd=1,
+        )
+        self.alpha_entry.bind("<Return>", self.commit_alpha_edit)
+        self.alpha_entry.bind("<KP_Enter>", self.commit_alpha_edit)
+        self.alpha_entry.bind("<FocusOut>", self.commit_alpha_edit)
+        self.alpha_entry.bind("<Escape>", self.cancel_alpha_edit)
+        self._editing_alpha: bool = False
 
         # 5. Стратегия порога + опциональный ручной ползунок T in [0.1; 0.9]
-        ttk.Label(bar, text="Порог:", style="Toolbar.TLabel").pack(side=tk.LEFT, padx=(0, 3))
+        self.threshold_title_label = ttk.Label(bar, text="Порог:", style="Toolbar.TLabel")
+        self.threshold_title_label.pack(side=tk.LEFT, padx=(0, 5))
         self.threshold_var = tk.StringVar(value="GMM (авто)")
         self.threshold_combo = ttk.Combobox(
             bar,
             textvariable=self.threshold_var,
             values=list(THRESHOLD_UI_TO_CODE.keys()),
             state="readonly",
-            width=11,
+            font=("Segoe UI", 10),
+            width=12,
         )
-        self.threshold_combo.pack(side=tk.LEFT, padx=(0, 4))
+        self.threshold_combo.pack(side=tk.LEFT, padx=(0, 6))
         self.threshold_combo.bind("<<ComboboxSelected>>", self._on_threshold_method_changed)
 
         self.manual_thr_box = tk.Frame(bar, bg="#FFFFFF")
-        tk.Label(
+        self.manual_thr_title_label = tk.Label(
             self.manual_thr_box,
             text="T:",
-            font=("Segoe UI", 9, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#FFFFFF",
             fg="#B91C1C",
-        ).pack(side=tk.LEFT, padx=(2, 2))
+        )
+        self.manual_thr_title_label.pack(side=tk.LEFT, padx=(4, 5))
 
         self.manual_thr_var = tk.DoubleVar(value=0.50)
         self.manual_thr_scale = ttk.Scale(
@@ -381,7 +416,8 @@ class SimilarityApp:
             from_=0.1,
             to=0.9,
             orient=tk.HORIZONTAL,
-            length=66,
+            length=120,
+            style="Toolbar.Horizontal.TScale",
             variable=self.manual_thr_var,
             command=self._on_manual_thr_slider_moved,
         )
@@ -389,16 +425,39 @@ class SimilarityApp:
         self.manual_thr_scale.bind("<ButtonRelease-1>", lambda _e: self._flush_instant_recompute())
 
         self.manual_thr_val_var = tk.StringVar(value="0.50")
-        tk.Label(
+        self.manual_thr_val_label = tk.Label(
             self.manual_thr_box,
             textvariable=self.manual_thr_val_var,
-            font=("Segoe UI", 8, "bold"),
+            font=("Segoe UI", 11, "bold"),
             bg="#FEE2E2",
             fg="#B91C1C",
-            width=4,
-            padx=2,
-            pady=1,
-        ).pack(side=tk.LEFT, padx=(3, 2))
+            width=5,
+            padx=5,
+            pady=2,
+            cursor="hand2",
+            highlightthickness=1,
+            highlightbackground="#FCA5A5",
+        )
+        self.manual_thr_val_label.pack(side=tk.LEFT, padx=(6, 2))
+        self.manual_thr_val_label.bind("<Button-1>", self.begin_manual_thr_edit)
+
+        self.manual_thr_edit_var = tk.StringVar(value="0.50")
+        self.manual_thr_entry = tk.Entry(
+            self.manual_thr_box,
+            textvariable=self.manual_thr_edit_var,
+            font=("Segoe UI", 11, "bold"),
+            width=5,
+            justify=tk.CENTER,
+            bg="#FFFFFF",
+            fg="#B91C1C",
+            relief=tk.SOLID,
+            bd=1,
+        )
+        self.manual_thr_entry.bind("<Return>", self.commit_manual_thr_edit)
+        self.manual_thr_entry.bind("<KP_Enter>", self.commit_manual_thr_edit)
+        self.manual_thr_entry.bind("<FocusOut>", self.commit_manual_thr_edit)
+        self.manual_thr_entry.bind("<Escape>", self.cancel_manual_thr_edit)
+        self._editing_manual_thr: bool = False
         self._manual_thr_visible: bool = False
 
     def _build_workspace(self) -> None:
@@ -406,21 +465,22 @@ class SimilarityApp:
         self.main_paned = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
         self.main_paned.pack(side=tk.TOP, fill=tk.BOTH, expand=True, padx=10, pady=8)
 
-        # Левая колонка (~42% ширины): блок эталона + список карточек результатов
-        self.left_column = ttk.Frame(self.main_paned)
+        # Левая колонка (~42% ширины): вертикальный PanedWindow (блок эталона + список карточек)
+        # Позволяет изменять размер области предпросмотра эталона перетягиванием разделителя
+        self.left_paned = ttk.PanedWindow(self.main_paned, orient=tk.VERTICAL)
+        self.left_column = self.left_paned
         self.query_panel = QueryPanel(
-            self.left_column,
+            self.left_paned,
             on_load_query=self.select_query_dialog,
             on_open_roi_editor=self.open_roi_editor,
             on_reset_roi=self.reset_query_roi,
         )
-        self.query_panel.pack(side=tk.TOP, fill=tk.X, pady=(0, 8))
-
         self.results_panel = ResultsListPanel(
-            self.left_column,
+            self.left_paned,
             on_select_item=lambda path: self._select_item(path, from_chart=False),
         )
-        self.results_panel.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        self.left_paned.add(self.query_panel, weight=42)
+        self.left_paned.add(self.results_panel, weight=58)
 
         # Правая колонка (~58% ширины): вертикальный PanedWindow (диаграмма + инспектор)
         self.right_paned = ttk.PanedWindow(self.main_paned, orient=tk.VERTICAL)
@@ -436,7 +496,7 @@ class SimilarityApp:
         self.right_paned.add(self.chart_panel, weight=46)
         self.right_paned.add(self.inspector_panel, weight=54)
 
-        self.main_paned.add(self.left_column, weight=42)
+        self.main_paned.add(self.left_paned, weight=42)
         self.main_paned.add(self.right_paned, weight=58)
 
         self._sash_after_id = self.root.after(60, self._apply_initial_pane_sashes)
@@ -448,6 +508,9 @@ class SimilarityApp:
             total_w = self.main_paned.winfo_width()
             if total_w > 600:
                 self.main_paned.sashpos(0, int(total_w * 0.42))
+            left_h = self.left_paned.winfo_height()
+            if left_h > 400:
+                self.left_paned.sashpos(0, int(left_h * 0.42))
             total_h = self.right_paned.winfo_height()
             if total_h > 400:
                 self.right_paned.sashpos(0, int(total_h * 0.47))
@@ -559,8 +622,96 @@ class SimilarityApp:
         mode = CRITERION_UI_TO_CODE.get(self.criterion_var.get(), "hybrid")
         if mode == "hybrid" and not self._is_analyzing:
             self.alpha_scale.state(["!disabled"])
+            self.alpha_val_label.configure(cursor="hand2", fg="#0F172A", bg="#F1F5F9")
         else:
+            self.cancel_alpha_edit()
             self.alpha_scale.state(["disabled"])
+            self.alpha_val_label.configure(cursor="arrow", fg="#94A3B8", bg="#F8FAFC")
+
+    def begin_alpha_edit(self, _event: tk.Event | None = None) -> bool:
+        """Открывает inline-поле ввода значения параметра alpha по клику на метку."""
+        mode = CRITERION_UI_TO_CODE.get(self.criterion_var.get(), "hybrid")
+        if mode != "hybrid" or self._is_analyzing:
+            return False
+        if self._editing_alpha:
+            return True
+        self._editing_alpha = True
+        self.alpha_edit_var.set(self.alpha_val_var.get())
+        self.alpha_val_label.pack_forget()
+        self.alpha_entry.pack(side=tk.LEFT, padx=(6, 0))
+        self.alpha_entry.focus_set()
+        self.alpha_entry.select_range(0, tk.END)
+        self.alpha_entry.icursor(tk.END)
+        return True
+
+    def commit_alpha_edit(self, _event: tk.Event | None = None) -> float | None:
+        """Применяет введённое вручную значение alpha с ограничением [0.1; 0.9]."""
+        if not self._editing_alpha:
+            return None
+        self._editing_alpha = False
+        raw = self.alpha_edit_var.get().strip().replace(",", ".")
+        self.alpha_entry.pack_forget()
+        self.alpha_val_label.pack(side=tk.LEFT, padx=(6, 0))
+        try:
+            parsed = float(raw)
+        except ValueError:
+            parsed = float("nan")
+        if np.isfinite(parsed):
+            self.set_alpha(parsed)
+        else:
+            cur = round(min(max(0.1, float(self.alpha_var.get())), 0.9), 2)
+            self.alpha_val_var.set(f"{cur:.2f}")
+        return float(self.alpha_var.get())
+
+    def cancel_alpha_edit(self, _event: tk.Event | None = None) -> None:
+        """Отменяет ручной ввод alpha и возвращает отображение метки."""
+        if not self._editing_alpha:
+            return
+        self._editing_alpha = False
+        self.alpha_entry.pack_forget()
+        self.alpha_val_label.pack(side=tk.LEFT, padx=(6, 0))
+
+    def begin_manual_thr_edit(self, _event: tk.Event | None = None) -> bool:
+        """Открывает inline-поле ввода ручного порога T по клику на метку."""
+        if self._is_analyzing or not self._manual_thr_visible:
+            return False
+        if self._editing_manual_thr:
+            return True
+        self._editing_manual_thr = True
+        self.manual_thr_edit_var.set(self.manual_thr_val_var.get())
+        self.manual_thr_val_label.pack_forget()
+        self.manual_thr_entry.pack(side=tk.LEFT, padx=(6, 2))
+        self.manual_thr_entry.focus_set()
+        self.manual_thr_entry.select_range(0, tk.END)
+        self.manual_thr_entry.icursor(tk.END)
+        return True
+
+    def commit_manual_thr_edit(self, _event: tk.Event | None = None) -> float | None:
+        """Применяет введённое вручную значение порога T с ограничением [0.1; 0.9]."""
+        if not self._editing_manual_thr:
+            return None
+        self._editing_manual_thr = False
+        raw = self.manual_thr_edit_var.get().strip().replace(",", ".")
+        self.manual_thr_entry.pack_forget()
+        self.manual_thr_val_label.pack(side=tk.LEFT, padx=(6, 2))
+        try:
+            parsed = float(raw)
+        except ValueError:
+            parsed = float("nan")
+        if np.isfinite(parsed):
+            self.set_manual_threshold(parsed)
+        else:
+            cur = round(min(max(0.1, float(self.manual_thr_var.get())), 0.9), 2)
+            self.manual_thr_val_var.set(f"{cur:.2f}")
+        return float(self.manual_thr_var.get())
+
+    def cancel_manual_thr_edit(self, _event: tk.Event | None = None) -> None:
+        """Отменяет ручной ввод порога T и возвращает отображение метки."""
+        if not self._editing_manual_thr:
+            return
+        self._editing_manual_thr = False
+        self.manual_thr_entry.pack_forget()
+        self.manual_thr_val_label.pack(side=tk.LEFT, padx=(6, 2))
 
     def _sync_manual_threshold_visibility(self) -> None:
         method = THRESHOLD_UI_TO_CODE.get(self.threshold_var.get(), "gmm")
@@ -569,6 +720,7 @@ class SimilarityApp:
             self.manual_thr_box.pack(side=tk.LEFT, after=self.threshold_combo, padx=(0, 6))
             self._manual_thr_visible = True
         elif not should_show and self._manual_thr_visible:
+            self.cancel_manual_thr_edit()
             self.manual_thr_box.pack_forget()
             self._manual_thr_visible = False
 
@@ -858,6 +1010,8 @@ class SimilarityApp:
 
     def _set_controls_analyzing_state(self, analyzing: bool) -> None:
         if analyzing:
+            self.cancel_alpha_edit()
+            self.cancel_manual_thr_edit()
             self.btn_run.configure(text="⏹ Отмена", style="Danger.TButton")
             for w in (
                 self.btn_select_gallery,
@@ -870,6 +1024,8 @@ class SimilarityApp:
                 w.state(["disabled"])
             self.alpha_scale.state(["disabled"])
             self.manual_thr_scale.state(["disabled"])
+            self.alpha_val_label.configure(cursor="arrow", fg="#94A3B8", bg="#F8FAFC")
+            self.manual_thr_val_label.configure(cursor="arrow", fg="#94A3B8", bg="#F8FAFC")
         else:
             self.btn_run.configure(text="▶ Запустить анализ", style="Primary.TButton")
             for w in (
@@ -882,6 +1038,7 @@ class SimilarityApp:
                 combo.configure(state="readonly")
             self._sync_alpha_slider_state()
             self.manual_thr_scale.state(["!disabled"])
+            self.manual_thr_val_label.configure(cursor="hand2", fg="#B91C1C", bg="#FEE2E2")
             self._sync_export_buttons_state()
 
     # ------------------------------------------------------------------
