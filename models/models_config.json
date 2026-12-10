@@ -1,0 +1,43 @@
+{
+  "default_model": "dinov2_small",
+  "models": {
+    "dinov2_small": {
+      "display_name": "DINOv2 ViT-S/14 (ONNX)",
+      "role": "primary",
+      "hf_repo": "onnx-community/dinov2-small-ONNX",
+      "hf_filename": "onnx/model.onnx",
+      "local_filename": "dinov2_small.onnx",
+      "input_name": "pixel_values",
+      "output_name": "last_hidden_state",
+      "pooling": "cls",
+      "embedding_dim": 384,
+      "preprocess": {
+        "resize_shortest_edge": 256,
+        "crop_size": 224,
+        "rescale_factor": 0.00392156862745098,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "color_format": "RGB"
+      }
+    },
+    "mobilenetv3_large": {
+      "display_name": "MobileNetV3-Large 100 (ONNX)",
+      "role": "ablation_fast",
+      "hf_repo": "onnx-community/mobilenetv3_large_100.ra_in1k",
+      "hf_filename": "onnx/model.onnx",
+      "local_filename": "mobilenetv3_large.onnx",
+      "input_name": "pixel_values",
+      "output_name": "logits",
+      "pooling": "flat",
+      "embedding_dim": 1000,
+      "preprocess": {
+        "resize_shortest_edge": 256,
+        "crop_size": 224,
+        "rescale_factor": 0.00392156862745098,
+        "mean": [0.485, 0.456, 0.406],
+        "std": [0.229, 0.224, 0.225],
+        "color_format": "RGB"
+      }
+    }
+  }
+}
