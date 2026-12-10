@@ -1,8 +1,8 @@
 {
   "dataset_name": "custom_real",
-  "description": "Собственный реальный набор изображений: 3 архитектурных объекта (Shanghai Jiuguang Center, Hayward Gallery и London Eye на South Bank) и 3 актёра (Брэд Питт, Марго Робби, Майкл К. Холл) с разных ракурсов, при разном освещении и в различных сценах.",
-  "num_tasks": 6,
-  "num_gallery_images": 36,
+  "description": "Собственный набор изображений (реальные фото + синтетические рендеры Blender): 3 архитектурных объекта (Shanghai Jiuguang Center, Hayward Gallery и London Eye на South Bank), 3 актёра (Брэд Питт, Марго Робби, Майкл К. Холл) и 2 синтетические задачи по 3D-сцене кухонного стола (красная и белая кружки с разных ракурсов и масштабов, со сложными внутрисценовыми дистракторами).",
+  "num_tasks": 8,
+  "num_gallery_images": 44,
   "tasks": [
     {
       "task_id": "custom_shanghai_jiuguang",
@@ -92,6 +92,38 @@
         "gallery/michael_c_hall_04.jpg",
         "gallery/michael_c_hall_05.jpg",
         "gallery/michael_c_hall_06.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_blender_mug_red",
+      "category": "synthetic_blender_mug_red",
+      "title": "Красная кружка (Blender low-poly сцена кухонного стола, разные ракурсы и масштаб)",
+      "query": "queries/blender_mug_red_q.png",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/blender_mug_red_02.png",
+        "gallery/blender_mugs_together_01.png",
+        "gallery/blender_mugs_together_02.png",
+        "gallery/blender_scene_front.png",
+        "gallery/blender_scene_window.png",
+        "gallery/blender_scene_high.png",
+        "gallery/blender_scene_side.png"
+      ]
+    },
+    {
+      "task_id": "custom_blender_mug_white",
+      "category": "synthetic_blender_mug_white",
+      "title": "Белая кружка (Blender low-poly сцена кухонного стола, разные ракурсы и масштаб)",
+      "query": "queries/blender_mug_white_q.png",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/blender_mug_white_02.png",
+        "gallery/blender_mugs_together_01.png",
+        "gallery/blender_mugs_together_02.png",
+        "gallery/blender_scene_front.png",
+        "gallery/blender_scene_window.png",
+        "gallery/blender_scene_high.png",
+        "gallery/blender_scene_side.png"
       ]
     }
   ]
