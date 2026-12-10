@@ -613,6 +613,19 @@ class GuiTestSuite(unittest.TestCase):
         self.assertTrue(app.begin_alpha_edit())
         app.cancel_alpha_edit()
 
+        # Клик на другую область окна деактивирует inline-ввод и применяет значение
+        self.assertTrue(app.begin_alpha_edit())
+        app.alpha_edit_var.set("0.42")
+        app._on_root_click(SimpleNamespace(widget=app.status_label))  # type: ignore[arg-type]
+        self.assertFalse(app._editing_alpha)
+        self.assertAlmostEqual(app.alpha_var.get(), 0.42, places=2)
+        self.assertEqual(app.alpha_val_var.get(), "0.42")
+
+        # Проверка стиля TCombobox: текст остаётся видимым (#0F172A на #FFFFFF) в состоянии readonly+focus
+        self.assertEqual(str(app.style.lookup("TCombobox", "foreground", ("readonly", "focus"))), "#0F172A")
+        self.assertEqual(str(app.style.lookup("TCombobox", "selectforeground", ("readonly", "focus"))), "#0F172A")
+        self.assertEqual(str(app.style.lookup("TCombobox", "fieldbackground", ("readonly", "focus"))), "#FFFFFF")
+
         # 2. Увеличенные шрифты подписей параметров и длина слайдеров
         self.assertGreaterEqual(int(app.alpha_scale.cget("length")), 120)
         self.assertGreaterEqual(int(app.manual_thr_scale.cget("length")), 110)
@@ -626,7 +639,7 @@ class GuiTestSuite(unittest.TestCase):
         self.assertEqual(str(app.results_panel), str(panes[1]))
         self.assertGreaterEqual(app.query_panel.PREVIEW_HEIGHT, 240)
 
-        # 4. Затемнение (~10-20%) только в режиме визуализации «Инлайеры», но не в «Пара»
+        # 4. Усиленное затемнение (~42%) только в режиме визуализации «Инлайеры», но не в «Пара»
         real_pipe = SimilarityPipeline()
         q_prep = real_pipe.prepare_query(self.query_path)
         dummy_frame = FrameResult(
@@ -650,8 +663,8 @@ class GuiTestSuite(unittest.TestCase):
         pair_bottom_mean = float(vis_pair[120:, : vis_pair.shape[1] // 3].mean())
         inliers_bottom_mean = float(vis_inliers[120:, : vis_inliers.shape[1] // 3].mean())
         ratio = inliers_bottom_mean / max(pair_bottom_mean, 1.0)
-        self.assertLess(ratio, 0.90)
-        self.assertGreater(ratio, 0.75)
+        self.assertLess(ratio, 0.70)
+        self.assertGreater(ratio, 0.45)
 
 
 if __name__ == "__main__":

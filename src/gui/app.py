@@ -120,9 +120,28 @@ def configure_ttk_styles(root: tk.Misc) -> ttk.Style:
         padding=(6, 3),
         fieldbackground="#FFFFFF",
         background="#F8FAFC",
+        foreground="#0F172A",
+        selectbackground="#FFFFFF",
+        selectforeground="#0F172A",
         bordercolor="#CBD5E1",
     )
-    style.map("TCombobox", fieldbackground=[("readonly", "#FFFFFF")])
+    style.map(
+        "TCombobox",
+        fieldbackground=[("disabled", "#F8FAFC"), ("readonly", "#FFFFFF")],
+        foreground=[
+            ("disabled", "#94A3B8"),
+            ("readonly", "focus", "#0F172A"),
+            ("readonly", "#0F172A"),
+        ],
+        selectbackground=[
+            ("readonly", "focus", "#FFFFFF"),
+            ("readonly", "#FFFFFF"),
+        ],
+        selectforeground=[
+            ("readonly", "focus", "#0F172A"),
+            ("readonly", "#0F172A"),
+        ],
+    )
 
     style.configure("Horizontal.TScale", background="#FFFFFF")
     style.configure(
@@ -182,6 +201,7 @@ class SimilarityApp:
         self._build_toolbar()
         self._build_statusbar()
         self._build_workspace()
+        self.root.bind("<Button-1>", self._on_root_click, add="+")
         self._refresh_status_summary("Готово к работе")
 
     # ------------------------------------------------------------------
@@ -627,6 +647,24 @@ class SimilarityApp:
             self.cancel_alpha_edit()
             self.alpha_scale.state(["disabled"])
             self.alpha_val_label.configure(cursor="arrow", fg="#94A3B8", bg="#F8FAFC")
+
+    def _on_root_click(self, event: tk.Event) -> None:
+        """Снимает активность с inline-полей ввода (alpha / T) при клике на любую другую область окна."""
+        widget = getattr(event, "widget", None)
+        if self._editing_alpha and widget not in (self.alpha_entry, self.alpha_val_label):
+            self.commit_alpha_edit()
+            try:
+                if self.root.focus_get() is self.alpha_entry:
+                    self.root.focus_set()
+            except (tk.TclError, KeyError):
+                pass
+        if self._editing_manual_thr and widget not in (self.manual_thr_entry, self.manual_thr_val_label):
+            self.commit_manual_thr_edit()
+            try:
+                if self.root.focus_get() is self.manual_thr_entry:
+                    self.root.focus_set()
+            except (tk.TclError, KeyError):
+                pass
 
     def begin_alpha_edit(self, _event: tk.Event | None = None) -> bool:
         """Открывает inline-поле ввода значения параметра alpha по клику на метку."""
