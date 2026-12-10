@@ -1,0 +1,14 @@
+# Core image processing & numerical computing
+numpy>=1.26.0
+opencv-python>=4.9.0
+scikit-learn>=1.4.0
+pillow>=10.2.0
+
+# ONNX CPU inference (DINOv2 ViT-S/14, MobileNetV3-Large)
+onnxruntime>=1.17.0
+
+# Visualization & GUI charts
+matplotlib>=3.8.0
+
+# Downloading pretrained ONNX models and benchmark datasets
+requests>=2.31.0

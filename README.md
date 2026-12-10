@@ -54,7 +54,7 @@ flowchart TD
 
 ## Программная реализация
 
-- **Стек:** Python, `opencv-python`, `onnxruntime`, `scikit-learn`, `scikit-image`, `scipy`, `numpy`, `pillow`, `matplotlib`, `tkinter`.
+- **Стек:** Python 3.10+, `opencv-python`, `onnxruntime`, `scikit-learn`, `numpy`, `pillow`, `matplotlib`, `requests`, `tkinter`.
 - **Графический интерфейс (`tkinter`):**
   - загрузка эталонного изображения с переключателем `Оригинал / Маска объекта` и модальным редактором ROI (зум `100–400%`, панорамирование);
   - выбор папки с галереей (`png`, `jpg`, `jpeg`, `bmp`, `webp`, `tif`, `tiff`) и фоновый анализ без блокировки интерфейса;
@@ -64,17 +64,20 @@ flowchart TD
 ### Быстрый старт
 
 ```bash
-# 1. Загрузка ONNX-моделей
+# 1. Установка зависимостей
+pip install -r requirements.txt
+
+# 2. Загрузка ONNX-моделей
 python -m src.experiments.setup_models
 
-# 2. (Опционально) Загрузка тестовых бенчмарков (SOP, COIL-100, empty_gallery)
+# 3. (Опционально) Загрузка тестовых бенчмарков (SOP, COIL-100, empty_gallery)
 python -m src.experiments.setup_datasets
 
-# 3. Запуск графического приложения
+# 4. Запуск графического приложения
 python run_gui.py
 
-# 4. Запуск автотестов
-pytest
+# 5. Запуск автотестов
+python -m unittest discover -s tests
 ```
 
 ---
@@ -83,6 +86,8 @@ pytest
 
 ```text
 object-similarity-filter/
+├── requirements.txt        # Список зависимостей проекта
+├── pyproject.toml          # Конфигурация и метаданные Python-проекта
 ├── run_gui.py              # Точка входа GUI-приложения
 ├── src/
 │   ├── core/               # Вычислительное ядро (предобработка, SIFT/AKAZE, ONNX, слияние, пороги)
