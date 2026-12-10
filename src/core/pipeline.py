@@ -469,8 +469,8 @@ class SimilarityPipeline:
             return combined
 
         # vis_mode == "inliers"
-        # Слегка затемняем фоновые изображения (~18% тёмный слой), чтобы линии инлайеров были лучше видны
-        dim_factor = 0.82
+        # Затемняем фоновые изображения (~42% тёмный слой), чтобы инлайеры и линии чётко выделялись
+        dim_factor = 0.58
         q_vis = np.clip(np.round(q_vis.astype(np.float32) * dim_factor), 0, 255).astype(np.uint8)
         g_vis = np.clip(np.round(g_vis.astype(np.float32) * dim_factor), 0, 255).astype(np.uint8)
 
@@ -511,15 +511,20 @@ class SimilarityPipeline:
                 indices = np.arange(n_pts)
 
             x_offset = qw + gap
+            color = (0, 255, 165) if loc.homography_valid else (255, 215, 0)
+            outline_color = (15, 23, 42)
             for idx in indices:
                 qx, qy = loc.inlier_query_pts[idx]
                 gx, gy = loc.inlier_gallery_pts[idx]
                 p1 = (int(round(qx * q_scale)), int(round(qy * q_scale)))
                 p2 = (int(round(gx * g_scale)) + x_offset, int(round(gy * g_scale)))
-                color = (40, 235, 165) if loc.homography_valid else (245, 185, 65)
-                cv2.line(combined, p1, p2, color, thickness=1, lineType=cv2.LINE_AA)
-                cv2.circle(combined, p1, radius=3, color=(255, 255, 255), thickness=-1, lineType=cv2.LINE_AA)
-                cv2.circle(combined, p2, radius=3, color=color, thickness=-1, lineType=cv2.LINE_AA)
+                # Тёмная подложка + яркая линия делают соответствия хорошо заметными на любом фоне
+                cv2.line(combined, p1, p2, outline_color, thickness=4, lineType=cv2.LINE_AA)
+                cv2.line(combined, p1, p2, color, thickness=2, lineType=cv2.LINE_AA)
+                cv2.circle(combined, p1, radius=6, color=outline_color, thickness=-1, lineType=cv2.LINE_AA)
+                cv2.circle(combined, p1, radius=4, color=(255, 255, 255), thickness=-1, lineType=cv2.LINE_AA)
+                cv2.circle(combined, p2, radius=6, color=outline_color, thickness=-1, lineType=cv2.LINE_AA)
+                cv2.circle(combined, p2, radius=4, color=color, thickness=-1, lineType=cv2.LINE_AA)
 
             badge_text = (
                 f"{desc_name}: инлайеров {loc.num_inliers} из {loc.num_good_matches} "
