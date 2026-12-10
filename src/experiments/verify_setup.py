@@ -1,7 +1,7 @@
 """Проверка целостности ONNX-моделей и подготовленных тестовых датасетов.
 
 Использование:
-    ..\\..\\venv\\Scripts\\python.exe -m src.experiments.verify_setup
+    python -m src.experiments.verify_setup
 """
 
 from __future__ import annotations

@@ -9,7 +9,7 @@ __pycache__/
 .coverage
 htmlcov/
 
-# Local virtual environments (forbidden inside ИЗ/, ignored as safeguard)
+# Local virtual environments
 venv/
 .venv/
 
@@ -31,9 +31,10 @@ data/raw/
 *.zip
 *.tar.gz
 
-# Documents & internal agent/project metadata
+# Documents & internal metadata
 *.docx
 *.pdf
 .agents/
 AGENTS.md
 docs/
+meta.json

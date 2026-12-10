@@ -1,7 +1,7 @@
 """Загрузка и верификация предобученных ONNX-моделей на CPU.
 
 Использование:
-    ..\\..\\venv\\Scripts\\python.exe -m src.experiments.setup_models
+    python -m src.experiments.setup_models
 """
 
 from __future__ import annotations

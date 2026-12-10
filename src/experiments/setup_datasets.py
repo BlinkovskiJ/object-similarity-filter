@@ -6,7 +6,7 @@
 3. data/empty_gallery/     — стресс-тест «пустой» галереи (10 запросов, 0 релевантных).
 
 Использование:
-    ..\\..\\venv\\Scripts\\python.exe -m src.experiments.setup_datasets
+    python -m src.experiments.setup_datasets
 """
 
 from __future__ import annotations
