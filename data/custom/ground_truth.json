@@ -1,5 +1,98 @@
 {
   "dataset_name": "custom_real",
-  "description": "Шаблон для собственного набора реальных (и/или Blender) фотографий объектов. Заполните после добавления файлов в queries/ и gallery/.",
-  "tasks": []
+  "description": "Собственный реальный набор изображений: 3 архитектурных объекта (Shanghai Jiuguang Center, Hayward Gallery и London Eye на South Bank) и 3 актёра (Брэд Питт, Марго Робби, Майкл К. Холл) с разных ракурсов, при разном освещении и в различных сценах.",
+  "num_tasks": 6,
+  "num_gallery_images": 36,
+  "tasks": [
+    {
+      "task_id": "custom_shanghai_jiuguang",
+      "category": "architecture_shanghai_jiuguang",
+      "title": "Shanghai Jiuguang Center (консольные террасы, галереи, пандусы)",
+      "query": "queries/shanghai_jiuguang_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/jiuguang_01.jpg",
+        "gallery/jiuguang_02.jpg",
+        "gallery/jiuguang_03.jpg",
+        "gallery/jiuguang_04.jpg",
+        "gallery/jiuguang_05.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_south_bank_hayward",
+      "category": "architecture_south_bank_hayward",
+      "title": "Hayward Gallery, South Bank, London, UK",
+      "query": "queries/south_bank_hayward_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/hayward_01.jpg",
+        "gallery/hayward_02.jpg",
+        "gallery/hayward_03.jpg",
+        "gallery/hayward_04.jpg",
+        "gallery/hayward_05.jpg",
+        "gallery/hayward_06.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_south_bank_london_eye",
+      "category": "architecture_south_bank_london_eye",
+      "title": "London Eye & County Hall, South Bank, London, UK",
+      "query": "queries/south_bank_london_eye_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/london_eye_01.jpg",
+        "gallery/london_eye_02.jpg",
+        "gallery/london_eye_03.jpg",
+        "gallery/london_eye_04.jpg",
+        "gallery/london_eye_05.jpg",
+        "gallery/london_eye_06.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_brad_pitt",
+      "category": "actor_brad_pitt",
+      "title": "Brad Pitt (фестивали, премьеры, пресс-портреты)",
+      "query": "queries/brad_pitt_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/brad_pitt_01.jpg",
+        "gallery/brad_pitt_02.jpg",
+        "gallery/brad_pitt_03.jpg",
+        "gallery/brad_pitt_04.jpg",
+        "gallery/brad_pitt_05.jpg",
+        "gallery/brad_pitt_06.jpg",
+        "gallery/brad_pitt_07.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_margot_robbie",
+      "category": "actor_margot_robbie",
+      "title": "Margot Robbie (премьеры, фестивали, пресс-мероприятия)",
+      "query": "queries/margot_robbie_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/margot_robbie_01.jpg",
+        "gallery/margot_robbie_02.jpg",
+        "gallery/margot_robbie_03.jpg",
+        "gallery/margot_robbie_04.jpg",
+        "gallery/margot_robbie_05.jpg",
+        "gallery/margot_robbie_06.jpg"
+      ]
+    },
+    {
+      "task_id": "custom_michael_c_hall",
+      "category": "actor_michael_c_hall",
+      "title": "Michael C. Hall (пресс-портреты, Comic-Con, панели)",
+      "query": "queries/michael_c_hall_q.jpg",
+      "gallery_dir": "gallery",
+      "relevant": [
+        "gallery/michael_c_hall_01.jpg",
+        "gallery/michael_c_hall_02.jpg",
+        "gallery/michael_c_hall_03.jpg",
+        "gallery/michael_c_hall_04.jpg",
+        "gallery/michael_c_hall_05.jpg",
+        "gallery/michael_c_hall_06.jpg"
+      ]
+    }
+  ]
 }
