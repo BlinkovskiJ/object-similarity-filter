@@ -469,6 +469,11 @@ class SimilarityPipeline:
             return combined
 
         # vis_mode == "inliers"
+        # Слегка затемняем фоновые изображения (~18% тёмный слой), чтобы линии инлайеров были лучше видны
+        dim_factor = 0.82
+        q_vis = np.clip(np.round(q_vis.astype(np.float32) * dim_factor), 0, 255).astype(np.uint8)
+        g_vis = np.clip(np.round(g_vis.astype(np.float32) * dim_factor), 0, 255).astype(np.uint8)
+
         desc_name = normalize_descriptor_name(descriptor)
         qlf = extract_query_local_features(query, descriptor=desc_name)
         loc = match_local_features(

@@ -566,6 +566,93 @@ class GuiTestSuite(unittest.TestCase):
         real_app.set_threshold_method("Оцу (авто)")
         self.assertEqual(real_app.analysis_result.threshold_result.method, "otsu")
 
+    def test_06_alpha_inline_edit_toolbar_sizing_resizable_preview_and_inliers_dimming(self) -> None:
+        mock_pipe = MockSimilarityPipeline(bimodal=True, step_delay_sec=0.005)
+        app = self._make_app(mock_pipe)
+        app.load_query_image(self.query_path)
+        app.load_gallery_dir(self.gallery_dir)
+        app.start_analysis()
+        self._pump_until_done(app)
+
+        # 1. Ввод параметра alpha по клику на значение (включая запятую, clamping, отмену и невалидный ввод)
+        recompute_before = mock_pipe.recompute_calls
+        self.assertTrue(app.begin_alpha_edit())
+        self.assertTrue(app._editing_alpha)
+        app.alpha_edit_var.set("0,35")
+        committed = app.commit_alpha_edit()
+        self.assertAlmostEqual(committed, 0.35, places=2)
+        self.assertAlmostEqual(app.alpha_var.get(), 0.35, places=2)
+        self.assertEqual(app.alpha_val_var.get(), "0.35")
+        self.assertFalse(app._editing_alpha)
+        self.assertGreater(mock_pipe.recompute_calls, recompute_before)
+
+        # Ограничение диапазона [0.1; 0.9]
+        self.assertTrue(app.begin_alpha_edit())
+        app.alpha_edit_var.set("1.5")
+        app.commit_alpha_edit()
+        self.assertAlmostEqual(app.alpha_var.get(), 0.9, places=2)
+        self.assertEqual(app.alpha_val_var.get(), "0.90")
+
+        # Невалидный ввод не ломает текущее значение
+        self.assertTrue(app.begin_alpha_edit())
+        app.alpha_edit_var.set("abc")
+        app.commit_alpha_edit()
+        self.assertAlmostEqual(app.alpha_var.get(), 0.9, places=2)
+
+        # Отмена по Esc сохраняет прежнее значение
+        self.assertTrue(app.begin_alpha_edit())
+        app.alpha_edit_var.set("0.20")
+        app.cancel_alpha_edit()
+        self.assertFalse(app._editing_alpha)
+        self.assertAlmostEqual(app.alpha_var.get(), 0.9, places=2)
+
+        # В негибридном режиме редактирование alpha заблокировано
+        app.set_criterion_mode("Только глобальный (ONNX)")
+        self.assertFalse(app.begin_alpha_edit())
+        app.set_criterion_mode("Гибридный")
+        self.assertTrue(app.begin_alpha_edit())
+        app.cancel_alpha_edit()
+
+        # 2. Увеличенные шрифты подписей параметров и длина слайдеров
+        self.assertGreaterEqual(int(app.alpha_scale.cget("length")), 120)
+        self.assertGreaterEqual(int(app.manual_thr_scale.cget("length")), 110)
+        self.assertIn("11", str(app.alpha_title_label.cget("font")))
+        self.assertIn("11", str(app.alpha_val_label.cget("font")))
+
+        # 3. Изменяемый перетягиванием разделитель для области предпросмотра эталона
+        panes = app.left_paned.panes()
+        self.assertEqual(len(panes), 2)
+        self.assertEqual(str(app.query_panel), str(panes[0]))
+        self.assertEqual(str(app.results_panel), str(panes[1]))
+        self.assertGreaterEqual(app.query_panel.PREVIEW_HEIGHT, 240)
+
+        # 4. Затемнение (~10-20%) только в режиме визуализации «Инлайеры», но не в «Пара»
+        real_pipe = SimilarityPipeline()
+        q_prep = real_pipe.prepare_query(self.query_path)
+        dummy_frame = FrameResult(
+            image_path=self.query_path,
+            filename=self.query_path.name,
+            score=0.8,
+            s_loc=0.7,
+            s_glob=0.9,
+            num_inliers=0,
+            num_good_matches=0,
+            homography_valid=False,
+            homography_matrix=None,
+            projected_corners=None,
+            localized_bbox=None,
+            elapsed_ms=10.0,
+            is_relevant=True,
+        )
+        vis_pair = real_pipe.render_match_visualization(q_prep, dummy_frame, mode="pair", descriptor="AKAZE")
+        vis_inliers = real_pipe.render_match_visualization(q_prep, dummy_frame, mode="inliers", descriptor="AKAZE")
+        # Сравниваем нижнюю часть изображения (без верхних текстовых бейджей)
+        pair_bottom_mean = float(vis_pair[120:, : vis_pair.shape[1] // 3].mean())
+        inliers_bottom_mean = float(vis_inliers[120:, : vis_inliers.shape[1] // 3].mean())
+        ratio = inliers_bottom_mean / max(pair_bottom_mean, 1.0)
+        self.assertLess(ratio, 0.90)
+        self.assertGreater(ratio, 0.75)
+
 
 if __name__ == "__main__":
     unittest.main()
