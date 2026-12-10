@@ -26,6 +26,7 @@ desktop.ini
 # Large downloadable weights / raw dataset archives (keep configs & scripts tracked)
 models/*.onnx
 data/benchmark/
+data/empty_gallery/
 data/raw/
 *.zip
 *.tar.gz

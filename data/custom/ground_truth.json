@@ -1,0 +1,5 @@
+{
+  "dataset_name": "custom_real",
+  "description": "Шаблон для собственного набора реальных (и/или Blender) фотографий объектов. Заполните после добавления файлов в queries/ и gallery/.",
+  "tasks": []
+}
