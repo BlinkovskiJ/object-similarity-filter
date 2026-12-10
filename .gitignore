@@ -30,3 +30,10 @@ data/empty_gallery/
 data/raw/
 *.zip
 *.tar.gz
+
+# Documents & internal agent/project metadata
+*.docx
+*.pdf
+.agents/
+AGENTS.md
+docs/
